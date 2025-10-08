@@ -28,7 +28,10 @@ public abstract class Element {
     public void outAct() {
         ++numProcessed;
         if (moveSelector != null) {
-            moveSelector.getNextProcess().ifPresent(p -> p.inAct(currentTime));
+            final Process nextProcess = moveSelector.getNextProcess();
+            if (nextProcess != null) {
+                nextProcess.inAct(currentTime);
+            }
         }
     }
 
@@ -39,10 +42,10 @@ public abstract class Element {
     }
 
     public void printInfo() {
-        System.out.println("Name: " + name + ": state = " + state + "; processed = " + numProcessed + "; tNext = " + (getNextEventTime() == Double.MAX_VALUE ? "-" : getNextEventTime()));
+        System.out.println("Name: " + name + ": state = " + state + "; processed = " + numProcessed + "; tNext = " + (getTNext() == Double.MAX_VALUE ? "-" : getTNext()));
     }
 
-    public abstract double getNextEventTime();
+    public abstract double getTNext();
 
     public String getName() {
         return name;

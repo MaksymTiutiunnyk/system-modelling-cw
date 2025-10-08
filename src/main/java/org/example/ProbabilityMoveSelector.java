@@ -2,7 +2,6 @@ package org.example;
 
 import java.util.Arrays;
 import java.util.List;
-import java.util.Optional;
 
 public class ProbabilityMoveSelector implements MoveSelector {
     private final List<ProbabilityMove> moves;
@@ -14,16 +13,16 @@ public class ProbabilityMoveSelector implements MoveSelector {
     public record ProbabilityMove(double probability, Process process) {}
 
     @Override
-    public Optional<Process> getNextProcess() {
+    public Process getNextProcess() {
         if (moves != null && !moves.isEmpty()) {
             double probability = RandomGenerator.getUniform(0, 1);
             for (ProbabilityMove move : moves) {
                 probability -= move.probability;
                 if (probability <= 0) {
-                    return Optional.ofNullable(move.process);
+                    return move.process;
                 }
             }
         }
-        return Optional.empty();
+        return null;
     }
 }

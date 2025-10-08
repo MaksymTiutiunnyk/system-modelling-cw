@@ -51,7 +51,7 @@ public class Process extends Element {
     }
 
     @Override
-    public double getNextEventTime() {
+    public double getTNext() {
         return Optional.ofNullable(nextEventTimes.peek()).orElse(Double.MAX_VALUE);
     }
 

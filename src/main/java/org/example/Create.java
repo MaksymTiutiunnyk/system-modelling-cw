@@ -20,7 +20,7 @@ public class Create extends Element {
     }
 
     @Override
-    public double getNextEventTime() {
+    public double getTNext() {
         return nextEventTime;
     }
 }

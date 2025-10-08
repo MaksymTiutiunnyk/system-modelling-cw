@@ -25,8 +25,8 @@ public class Model {
     private void chooseNextElement() {
         tNext = Double.MAX_VALUE;
         for (Element element : elements) {
-            if (element.getNextEventTime() < tNext) {
-                tNext = element.getNextEventTime();
+            if (element.getTNext() < tNext) {
+                tNext = element.getTNext();
                 nextElement = element;
             }
         }
@@ -45,7 +45,7 @@ public class Model {
     private void act() {
         nextElement.outAct();
         elements.stream()
-                .filter(element -> element.getNextEventTime() == tCurrent)
+                .filter(element -> element.getTNext() == tCurrent)
                 .forEach(Element::outAct);
     }
 
