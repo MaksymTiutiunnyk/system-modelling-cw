@@ -1,65 +1,56 @@
 package org.example;
 
-public abstract class Element {
-    protected final String name;
-    protected double currentTime, delayMean;
-    private final Double delayDeviation;
-    protected int numProcessed;
-    private final Distribution distribution;
-    protected State state;
-    protected MoveSelector moveSelector;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 
-    public Element(String name, Distribution distribution, double delayMean, Double delayDeviation) {
+public abstract class Element {
+    public enum State {
+        IDLE, BUSY
+    }
+
+    protected final String name;
+    protected State state;
+    protected double tCurrent, tNext;
+    protected double delayMean;
+    protected int numProcessed;
+    protected final List<Move> moves = new ArrayList<>();
+
+    public Element(String name, double delayMean) {
         this.name = name;
-        this.distribution = distribution;
         this.delayMean = delayMean;
-        this.delayDeviation = delayDeviation;
         state = State.IDLE;
     }
 
-    protected final double getDelay() {
-        return RandomGenerator.getRandomByDistribution(distribution, delayMean, delayDeviation);
-    }
-
-    public void inAct(double tStart) {
-        throw new UnsupportedOperationException("Unimplemented");
+    protected final double getExponentialDelay() {
+        return Random.nextExponential(delayMean);
     }
 
     public void outAct() {
         ++numProcessed;
-        if (moveSelector != null) {
-            final Process nextProcess = moveSelector.getNextProcess();
-            if (nextProcess != null) {
-                nextProcess.inAct(currentTime);
-            }
-        }
     }
 
-    public void doStatistics(double delta) {}
+    public void gatherStatistics(double delta) {
+    }
 
     public void printResult() {
         System.out.println(name + ": processed = " + numProcessed);
     }
 
-    public void printInfo() {
-        System.out.println("Name: " + name + ": state = " + state + "; processed = " + numProcessed + "; tNext = " + (getTNext() == Double.MAX_VALUE ? "-" : getTNext()));
+    public double getTNext() {
+        return tNext;
     }
 
-    public abstract double getTNext();
-
-    public String getName() {
-        return name;
-    }
-
-    public void setCurrentTime(double currentTime) {
-        this.currentTime = currentTime;
+    public void setTCurrent(double tCurrent) {
+        this.tCurrent = tCurrent;
     }
 
     public int getNumProcessed() {
         return numProcessed;
     }
 
-    public void setMoveSelector(MoveSelector moveSelector) {
-        this.moveSelector = moveSelector;
+    public void addMoves(Move... moves) {
+        this.moves.addAll(Arrays.asList(moves));
+        this.moves.sort((m1, m2) -> m2.priority() - m1.priority());
     }
 }

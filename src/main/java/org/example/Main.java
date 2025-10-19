@@ -4,21 +4,18 @@ import java.util.Arrays;
 
 public class Main {
     public static void main(String[] args) {
-        Create create = new Create("CREATE", Distribution.EXPONENTIAL, 2, null);
+        Create create = new Create("GENERATOR", 1);
 
-        Process process1 = new Process("PROCESS1", Distribution.EXPONENTIAL, 0.6, null, Integer.MAX_VALUE, 1);
-        Process process2 = new Process("PROCESS2", Distribution.EXPONENTIAL, 0.3, null, Integer.MAX_VALUE, 1);
-        Process process3 = new Process("PROCESS3", Distribution.EXPONENTIAL, 0.4, null, Integer.MAX_VALUE, 1);
-        Process process4 = new Process("PROCESS4", Distribution.EXPONENTIAL, 0.1, null, Integer.MAX_VALUE, 2);
+        Process process1 = new Process("CASHIER1", 4.5);
+        Process process2 = new Process("CASHIER2", 4.5);
+        Process process3 = new Process("CASHIER3", 4.5);
+        Process process4 = new Process("CASHIER4", 4.5);
+        Process process5 = new Process("CASHIER5", 4.5);
 
-        MoveSelector determinateMoveSelector = new ProbabilityMoveSelector(new ProbabilityMoveSelector.ProbabilityMove(1, process1));
-        create.setMoveSelector(determinateMoveSelector);
-        process1.setMoveSelector(new ProbabilityMoveSelector(new ProbabilityMoveSelector.ProbabilityMove(0.15, process2), new ProbabilityMoveSelector.ProbabilityMove(0.13, process3), new ProbabilityMoveSelector.ProbabilityMove(0.3, process4)));
-        process2.setMoveSelector(determinateMoveSelector);
-        process3.setMoveSelector(determinateMoveSelector);
-        process4.setMoveSelector(determinateMoveSelector);
+        create.addMoves(new Move(5, process1), new Move(4, process2),
+                new Move(3, process3), new Move(2, process4), new Move(1, process5));
 
-        Model model = new Model(Arrays.asList(create, process1, process2, process3, process4));
+        Model model = new Model(Arrays.asList(create, process1, process2, process3, process4, process5));
         model.simulate(100000);
     }
 }

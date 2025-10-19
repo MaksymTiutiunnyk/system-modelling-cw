@@ -1,26 +1,41 @@
 package org.example;
 
 public class Create extends Element {
-    private double nextEventTime;
-
-    public Create(String name, Distribution distribution, double delayMean, Double delayDeviation) {
-        super(name, distribution, delayMean, delayDeviation);
+    public Create(String name, double delayMean) {
+        super(name, delayMean);
     }
 
     @Override
     public void outAct() {
-        nextEventTime = currentTime + getDelay();
+        tNext = tCurrent + getExponentialDelay();
+
+        final Process nextProcess = getNextProcess();
+        if (nextProcess != null) {
+            nextProcess.inAct();
+        }
+
         super.outAct();
     }
 
-    @Override
-    public void printInfo() {
-        super.printInfo();
-        System.out.println("======================");
+    private Process getNextProcess() {
+        if (moves.isEmpty()) {
+            return null;
+        }
+
+        Process bestProcess = moves.getFirst().process();
+        int minQueue = bestProcess.getCurrentQueueLength();
+        int bestPriority = moves.getFirst().priority();
+
+        for (Move move : moves) {
+            int queue = move.process().getCurrentQueueLength();
+            int priority = move.priority();
+            if (queue < minQueue || (queue == minQueue && priority > bestPriority)) {
+                minQueue = queue;
+                bestPriority = priority;
+                bestProcess = move.process();
+            }
+        }
+        return bestProcess;
     }
 
-    @Override
-    public double getTNext() {
-        return nextEventTime;
-    }
 }

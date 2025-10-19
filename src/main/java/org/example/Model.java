@@ -5,7 +5,6 @@ import java.util.List;
 public class Model {
     private double tNext, tCurrent;
     private final List<Element> elements;
-    private Element nextElement;
 
     public Model(List<Element> elements) {
         this.elements = elements;
@@ -13,61 +12,41 @@ public class Model {
 
     public void simulate(double tSimulation) {
         while (tCurrent < tSimulation) {
-            chooseNextElement();
-            doStatistics();
+            findNearestEvent();
+            gatherStatistics();
             advanceTime();
-            act();
-            displayInfo();
+            changeModelState();
         }
         displayStatistics();
     }
 
-    private void chooseNextElement() {
+    private void findNearestEvent() {
         tNext = Double.MAX_VALUE;
         for (Element element : elements) {
             if (element.getTNext() < tNext) {
                 tNext = element.getTNext();
-                nextElement = element;
             }
         }
-        System.out.println("\nIt's time for event in " + nextElement.getName() + ", time = " + tNext);
     }
 
-    private void doStatistics() {
-        elements.forEach(element -> element.doStatistics(tNext - tCurrent));
+    private void gatherStatistics() {
+        elements.forEach(element -> element.gatherStatistics(tNext - tCurrent));
     }
 
     private void advanceTime() {
         tCurrent = tNext;
-        elements.forEach(element -> element.setCurrentTime(tCurrent));
+        elements.forEach(element -> element.setTCurrent(tCurrent));
     }
 
-    private void act() {
-        nextElement.outAct();
+    private void changeModelState() {
         elements.stream()
                 .filter(element -> element.getTNext() == tCurrent)
                 .forEach(Element::outAct);
     }
 
-    private void displayInfo() {
-        elements.forEach(Element::printInfo);
-        System.out.println();
-    }
-
     private void displayStatistics() {
-        int numProcessed = 0;
-        int numFailed = 0;
-
         for (Element element : elements) {
             element.printResult();
-            if (element instanceof Create) {
-                numProcessed = element.getNumProcessed();
-            } else {
-                numFailed += ((Process) element).getNumFailed();
-            }
         }
-
-        System.out.println("Total failed: " + numFailed);
-        System.out.println("Total failure probability: " + (double) numFailed / (numProcessed + numFailed));
     }
 }
