@@ -14,7 +14,7 @@ public abstract class Element {
     protected double tCurrent, tNext;
     protected double delayMean;
     protected int numProcessed;
-    protected final List<Move> moves = new ArrayList<>();
+    protected final List<Transition> transitions = new ArrayList<>();
 
     public Element(String name, double delayMean) {
         this.name = name;
@@ -49,8 +49,8 @@ public abstract class Element {
         return numProcessed;
     }
 
-    public void addMoves(Move... moves) {
-        this.moves.addAll(Arrays.asList(moves));
-        this.moves.sort((m1, m2) -> m2.priority() - m1.priority());
+    public void addTransitions(Transition... transitions) {
+        this.transitions.addAll(Arrays.asList(transitions));
+        this.transitions.sort((m1, m2) -> m2.priority() - m1.priority());
     }
 }

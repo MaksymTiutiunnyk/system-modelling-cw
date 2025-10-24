@@ -18,21 +18,21 @@ public class Create extends Element {
     }
 
     private Process getNextProcess() {
-        if (moves.isEmpty()) {
+        if (transitions.isEmpty()) {
             return null;
         }
 
-        Process bestProcess = moves.getFirst().process();
+        Process bestProcess = transitions.getFirst().process();
         int minQueue = bestProcess.getCurrentQueueLength();
-        int bestPriority = moves.getFirst().priority();
+        int bestPriority = transitions.getFirst().priority();
 
-        for (Move move : moves) {
-            int queue = move.process().getCurrentQueueLength();
-            int priority = move.priority();
+        for (Transition transition : transitions) {
+            int queue = transition.process().getCurrentQueueLength();
+            int priority = transition.priority();
             if (queue < minQueue || (queue == minQueue && priority > bestPriority)) {
                 minQueue = queue;
                 bestPriority = priority;
-                bestProcess = move.process();
+                bestProcess = transition.process();
             }
         }
         return bestProcess;
