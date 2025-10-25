@@ -2,7 +2,7 @@ package org.example;
 
 import java.util.*;
 
-public class Process extends Element {
+public class Processor extends Element {
     private int currentQueueLength;
     private double sumQueueLength, sumWorkload;
 
@@ -12,7 +12,7 @@ public class Process extends Element {
 
     private int numArrived = 0;
 
-    public Process(String name, double delayMean) {
+    public Processor(String name, double delayMean) {
         super(name, delayMean);
     }
 

@@ -1,7 +1,7 @@
 package org.example;
 
-public class Create extends Element {
-    public Create(String name, double delayMean) {
+public class Creator extends Element {
+    public Creator(String name, double delayMean) {
         super(name, delayMean);
     }
 
@@ -9,33 +9,32 @@ public class Create extends Element {
     public void outAct() {
         tNext = tCurrent + getExponentialDelay();
 
-        final Process nextProcess = getNextProcess();
-        if (nextProcess != null) {
-            nextProcess.inAct();
+        final Processor nextProcessor = getNextProcessor();
+        if (nextProcessor != null) {
+            nextProcessor.inAct();
         }
 
         super.outAct();
     }
 
-    private Process getNextProcess() {
+    private Processor getNextProcessor() {
         if (transitions.isEmpty()) {
             return null;
         }
 
-        Process bestProcess = transitions.getFirst().process();
-        int minQueue = bestProcess.getCurrentQueueLength();
+        Processor bestProcessor = transitions.getFirst().processor();
+        int minQueue = bestProcessor.getCurrentQueueLength();
         int bestPriority = transitions.getFirst().priority();
 
         for (Transition transition : transitions) {
-            int queue = transition.process().getCurrentQueueLength();
+            int queue = transition.processor().getCurrentQueueLength();
             int priority = transition.priority();
             if (queue < minQueue || (queue == minQueue && priority > bestPriority)) {
                 minQueue = queue;
                 bestPriority = priority;
-                bestProcess = transition.process();
+                bestProcessor = transition.processor();
             }
         }
-        return bestProcess;
+        return bestProcessor;
     }
-
 }
