@@ -10,4 +10,8 @@ public class Random {
         } while (number == 0);
         return -mean * Math.log(number);
     }
+
+    public static void setSeed(long seed) {
+        random.setSeed(seed);
+    }
 }
