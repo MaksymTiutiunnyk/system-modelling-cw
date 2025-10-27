@@ -45,8 +45,21 @@ public class Model {
     }
 
     private void displayStatistics() {
+        double averageQueueLength = 0;
+        double averageBankTime = 0;
+        int numProcessors = 0;
         for (Element element : elements) {
             element.printResult();
+            if (element instanceof Processor p) {
+                numProcessors++;
+                averageQueueLength += p.getAverageQueueLength();
+                averageBankTime += p.getAverageBankTime();
+            }
         }
+        averageQueueLength /= numProcessors;
+        averageBankTime /= numProcessors;
+        System.out.println("======================\n");
+        System.out.println("Average Queue Length: " + averageQueueLength);
+        System.out.println("Average Bank Time: " + averageBankTime);
     }
 }

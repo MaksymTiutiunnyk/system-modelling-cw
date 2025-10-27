@@ -3,6 +3,7 @@ package org.example;
 public class Creator extends Element {
     public Creator(String name, double delayMean) {
         super(name, delayMean);
+        tNext = 0;
     }
 
     @Override
