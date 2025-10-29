@@ -44,7 +44,7 @@ public class RunsEstimator {
                 new Transition(3, p3), new Transition(2, p4), new Transition(1, p5));
 
         Model model = new Model(Arrays.asList(creator, p1, p2, p3, p4, p5));
-        model.simulate(T_SIMULATION, true, T_WARMUP, false);
+        model.simulate(T_SIMULATION, true, T_WARMUP, null);
 
         return (p1.getAverageBankTime() + p2.getAverageBankTime() + p3.getAverageBankTime() +
                 p4.getAverageBankTime() + p5.getAverageBankTime()) / 5.0;

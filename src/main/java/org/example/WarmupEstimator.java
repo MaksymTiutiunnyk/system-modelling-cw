@@ -67,7 +67,7 @@ public class WarmupEstimator extends ApplicationFrame {
         List<Double> trajectory = new ArrayList<>();
         double tCurrent = 0.0;
         while (tCurrent < T_SIMULATION) {
-            model.simulate(tCurrent + DELTA_T, false, null, false);
+            model.simulate(tCurrent + DELTA_T, false, null, null);
             double averageBankTime = (p1.getAverageBankTime() + p2.getAverageBankTime() +
                     p3.getAverageBankTime() + p4.getAverageBankTime() + p5.getAverageBankTime()) / 5.0;
             trajectory.add(averageBankTime);

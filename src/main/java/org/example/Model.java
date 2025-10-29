@@ -10,7 +10,7 @@ public class Model {
         this.elements = elements;
     }
 
-    public void simulate(double tSimulation, boolean withWarmup, Integer tWarmup, boolean logging) {
+    public void simulate(double tSimulation, boolean withWarmup, Integer tWarmup, LoggingLevel loggingLevel) {
         while (tCurrent < tSimulation) {
             findNearestEvent();
             if (withWarmup) {
@@ -21,9 +21,12 @@ public class Model {
                 gatherStatistics();
             }
             advanceTime();
+            if (loggingLevel == LoggingLevel.debug) {
+                printInfo();
+            }
             changeModelState();
         }
-        if (logging) {
+        if (loggingLevel != null) {
             displayStatistics();
         }
     }
@@ -69,5 +72,11 @@ public class Model {
         System.out.println("======================\n");
         System.out.println("Average Queue Length: " + averageQueueLength);
         System.out.println("Average Bank Time: " + averageBankTime);
+    }
+
+    private void printInfo() {
+        for (Element element : elements) {
+            element.printInfo();
+        }
     }
 }

@@ -34,7 +34,13 @@ public abstract class Element {
     }
 
     public void printResult() {
+        System.out.println("\n======================");
         System.out.println(name + ": processed = " + numProcessed);
+    }
+
+    public void printInfo() {
+        System.out.printf("\nIt's time for element %s at time = %.2f with parameters: state = %s; numProcessed = %d; tNext = %.2f",
+                name, tCurrent, state, numProcessed, tNext);
     }
 
     public double getTNext() {

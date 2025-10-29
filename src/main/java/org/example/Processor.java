@@ -52,8 +52,6 @@ public class Processor extends Element {
 
     @Override
     public void printResult() {
-        System.out.println("======================");
-        System.out.println("\nProcess " + name);
         super.printResult();
 
         double averageQueueLength = (tCurrent > 0) ? sumQueueLength / tCurrent : 0.0;
@@ -67,6 +65,12 @@ public class Processor extends Element {
         System.out.println("Average bank time = " + averageBankTime);
         System.out.println("Average workload = " + averageWorkload);
         System.out.println("Percent of clients who waited more than " + longWaitingThreshold + " minutes = " + percentLongWaiting + "%");
+    }
+
+    @Override
+    public void printInfo() {
+        super.printInfo();
+        System.out.println("; currentQueueLength = " + currentQueueLength);
     }
 
     @Override
