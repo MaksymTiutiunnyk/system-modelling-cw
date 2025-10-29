@@ -2,7 +2,7 @@ package org.example;
 
 import java.util.Arrays;
 
-public class Main {
+public class ModelVerification {
     public static void main(String[] args) {
         Creator creator = new Creator("GENERATOR", 1);
 
