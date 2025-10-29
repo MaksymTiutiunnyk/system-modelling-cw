@@ -10,14 +10,22 @@ public class Model {
         this.elements = elements;
     }
 
-    public void simulate(double tSimulation) {
+    public void simulate(double tSimulation, boolean withWarmup, Integer tWarmup, boolean logging) {
         while (tCurrent < tSimulation) {
             findNearestEvent();
-            gatherStatistics();
+            if (withWarmup) {
+                if (tSimulation > tWarmup) {
+                    gatherStatistics();
+                }
+            } else {
+                gatherStatistics();
+            }
             advanceTime();
             changeModelState();
         }
-        displayStatistics();
+        if (logging) {
+            displayStatistics();
+        }
     }
 
     private void findNearestEvent() {

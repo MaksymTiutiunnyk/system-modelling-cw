@@ -18,9 +18,9 @@ import java.util.List;
 
 public class WarmupEstimator extends ApplicationFrame {
     private static final int NUM_RUNS = 5;
-    private static final double T_SIMULATION = 100_000;
+    private static final double T_SIMULATION = 500_000;
     private static final double DELTA_T = 1000;
-    private static final double EPSILON = 0.02;
+    private static final double EPSILON = 0.05;
 
     public WarmupEstimator(String title) {
         super(title);
@@ -28,70 +28,77 @@ public class WarmupEstimator extends ApplicationFrame {
 
     public static void main(String[] args) {
         List<List<Double>> allRuns = new ArrayList<>();
+
         for (int run = 0; run < NUM_RUNS; ++run) {
             Random.setSeed(run + 1);
             List<Double> trajectory = runLongSimulationAndCollect();
             allRuns.add(trajectory);
         }
 
+        double tWarmup = findWarmupTime(allRuns);
+
         int m = allRuns.getFirst().size();
-        double[] averageBankTimes = new double[m];
+        double[] averageTrajectory = new double[m];
         for (int i = 0; i < m; ++i) {
-            double sumOnCheckpoint = 0.0;
-            for (List<Double> run : allRuns) {
-                sumOnCheckpoint += run.get(i);
-            }
-            averageBankTimes[i] = sumOnCheckpoint / NUM_RUNS;
+            double sum = 0.0;
+            for (List<Double> run : allRuns) sum += run.get(i);
+            averageTrajectory[i] = sum / NUM_RUNS;
         }
 
-        double[] suffixMax = new double[m];
-        double[] suffixMin = new double[m];
-        suffixMax[m - 1] = averageBankTimes[m - 1];
-        suffixMin[m - 1] = averageBankTimes[m - 1];
-        for (int i = m - 2; i >= 0; --i) {
-            suffixMax[i] = Math.max(averageBankTimes[i], suffixMax[i + 1]);
-            suffixMin[i] = Math.min(averageBankTimes[i], suffixMin[i + 1]);
-        }
-
-        int warmupIndex = -1;
-        for (int k = 0; k < m; ++k) {
-            if ((suffixMax[k] - suffixMin[k]) / suffixMax[k] <= EPSILON) {
-                warmupIndex = k;
-                break;
-            }
-        }
-
-        double tWarmup = (warmupIndex >= 0) ? warmupIndex * DELTA_T : T_SIMULATION;
         System.out.printf("\nEstimated warm-up duration: %.2f time units (ε = %.2f)\n", tWarmup, EPSILON);
 
         WarmupEstimator chart = new WarmupEstimator("Warm-up Detection (Average Bank Time)");
-        chart.plot(averageBankTimes, tWarmup);
+        chart.plot(averageTrajectory, tWarmup);
     }
 
     private static List<Double> runLongSimulationAndCollect() {
         Creator creator = new Creator("GENERATOR", 1);
+        Processor p1 = new Processor("CASHIER1", 4.5);
+        Processor p2 = new Processor("CASHIER2", 4.5);
+        Processor p3 = new Processor("CASHIER3", 4.5);
+        Processor p4 = new Processor("CASHIER4", 4.5);
+        Processor p5 = new Processor("CASHIER5", 4.5);
 
-        Processor processor1 = new Processor("CASHIER1", 4.5);
-        Processor processor2 = new Processor("CASHIER2", 4.5);
-        Processor processor3 = new Processor("CASHIER3", 4.5);
-        Processor processor4 = new Processor("CASHIER4", 4.5);
-        Processor processor5 = new Processor("CASHIER5", 4.5);
+        creator.addTransitions(new Transition(5, p1), new Transition(4, p2),
+                new Transition(3, p3), new Transition(2, p4), new Transition(1, p5));
 
-        creator.addTransitions(new Transition(5, processor1), new Transition(4, processor2),
-                new Transition(3, processor3), new Transition(2, processor4), new Transition(1, processor5));
-
-        Model model = new Model(Arrays.asList(creator, processor1, processor2, processor3, processor4, processor5));
+        Model model = new Model(Arrays.asList(creator, p1, p2, p3, p4, p5));
 
         List<Double> trajectory = new ArrayList<>();
         double tCurrent = 0.0;
         while (tCurrent < T_SIMULATION) {
-            model.simulate(tCurrent + DELTA_T);
-            double averageBankTime = (processor1.getAverageBankTime() + processor2.getAverageBankTime() +
-                    processor3.getAverageBankTime() + processor4.getAverageBankTime() + processor5.getAverageBankTime()) / 5.0;
+            model.simulate(tCurrent + DELTA_T, false, null, false);
+            double averageBankTime = (p1.getAverageBankTime() + p2.getAverageBankTime() +
+                    p3.getAverageBankTime() + p4.getAverageBankTime() + p5.getAverageBankTime()) / 5.0;
             trajectory.add(averageBankTime);
             tCurrent += DELTA_T;
         }
         return trajectory;
+    }
+
+    private static double findWarmupTime(List<List<Double>> allRuns) {
+        int m = allRuns.getFirst().size();
+
+        for (int k = 0; k < m; ++k) {
+            boolean stable = true;
+
+            for (int i = 0; i < allRuns.size(); ++i) {
+                for (int j = i + 1; j < allRuns.size(); ++j) {
+                    double r1 = allRuns.get(i).get(k);
+                    double r2 = allRuns.get(j).get(k);
+                    if (Math.abs(r1 - r2) / Math.max(r1, r2) > EPSILON) {
+                        stable = false;
+                        break;
+                    }
+                }
+                if (!stable) break;
+            }
+
+            if (stable) {
+                return k * DELTA_T;
+            }
+        }
+        return T_SIMULATION;
     }
 
     private void plot(double[] averageBankTime, double tWarmup) {
@@ -115,7 +122,7 @@ public class WarmupEstimator extends ApplicationFrame {
         plot.setRangeGridlinePaint(Color.gray);
 
         ValueMarker marker = new ValueMarker(tWarmup, Color.RED, new BasicStroke(2.0f));
-        marker.setLabel("tWarmup = " + String.format(Locale.US, "%.0f", tWarmup));
+        marker.setLabel("tWarmup = " + String.format("%.0f", tWarmup));
         marker.setLabelFont(new Font("SansSerif", Font.BOLD, 12));
         marker.setLabelAnchor(RectangleAnchor.TOP_RIGHT);
         marker.setLabelTextAnchor(TextAnchor.BOTTOM_RIGHT);

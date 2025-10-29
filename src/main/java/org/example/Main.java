@@ -16,6 +16,6 @@ public class Main {
                 new Transition(3, processor3), new Transition(2, processor4), new Transition(1, processor5));
 
         Model model = new Model(Arrays.asList(creator, processor1, processor2, processor3, processor4, processor5));
-        model.simulate(100000);
+        model.simulate(100000, false, null, true);
     }
 }
